@@ -1,0 +1,31 @@
+# Entorno Virtual
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Configuración y Secretos
+.env
+authorized_emails.txt
+
+# Flask Session y archivos temporales
+flask_session/
+
+
+# IDEs
+.vscode/
+.idea/
+
+# Otros
+modelos_encontrados.txt
+test_model_fake.py
+test_model.py
+check_models.py
+usuarios_permitidos.txt
+GUIA_DESPLIEGUE.md
+*.bkp.html
+.DS_Store

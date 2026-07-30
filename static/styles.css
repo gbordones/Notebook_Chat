@@ -1,0 +1,141 @@
+/* Modern Aesthetics */
+:root {
+    --primary-color: #0056b3;
+    --secondary-color: #f8f9fa;
+    --accent-color: #00d2ff;
+    --user-bg: #e3f2fd;
+    --assistant-bg: #ffffff;
+    --border-radius: 12px;
+    --shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+body {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    color: #2c3e50;
+    line-height: 1.6;
+}
+
+/* Glassmorphism sidebar */
+.sidebar {
+    background: rgba(248, 249, 250, 0.8) !important;
+    backdrop-filter: blur(10px);
+}
+
+/* Enhanced Messages */
+.message {
+    animation: fadeIn 0.3s ease-out;
+    border-radius: var(--border-radius);
+    margin-bottom: 20px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.user-message {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+    color: white !important;
+    border-bottom-right-radius: 4px !important;
+}
+
+.assistant-message {
+    background: white !important;
+    border: 1px solid #eef2f7 !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    border-bottom-left-radius: 4px !important;
+}
+
+/* Input area */
+#chat-form {
+    background: white;
+    padding: 10px;
+    border-radius: 30px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s;
+}
+
+#chat-form:focus-within {
+    transform: translateY(-2px);
+}
+
+#message {
+    border: none;
+    background: transparent;
+    padding-left: 15px;
+}
+
+#message:focus {
+    box-shadow: none;
+}
+
+#send-button {
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+#send-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0,123,255,0.4);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+
+.caracteristica{
+	margin-bottom: .5rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+
+    .document-list {
+        display: none;
+    }
+	
+	
+	
+  
+        /* Overlay del spinner */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8); /* Fondo semitransparente */
+            display: none; /* Oculto por defecto */
+            align-items: center;
+            justify-content: center;
+            z-index: 1000; /* Aparece encima de otros elementos */
+        }
+        /* Estilo del spinner */
+        .loading-spinner {
+            font-size: 1.5em;
+            text-align: center;
+        }
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+    

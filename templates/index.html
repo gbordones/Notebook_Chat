@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ TITULO }}</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v={{ cache_buster }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Markdown and Code Highlighting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <style>
+        .message-content pre {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .message-content code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        #chat-history {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            margin: 0;
+            padding: 12px 16px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: #007bff;
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .assistant-message {
+            align-items: flex-start;
+            background-color: #f8f9fa;
+            color: #333;
+            border-bottom-left-radius: 2px;
+            border: 1px solid #e9ecef;
+        }
+
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid d-flex flex-column p-0" style="height: 100vh;">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <span class="navbar-brand">
+                <div class="site-title text-white">
+                    <span class="title-line1">{{ TITULO }}</span>
+                    <span class="title-line2">{{ DESCRIPCION }}</span>
+                </div>
+            </span>
+            <div class="ml-auto">
+                <span class="navbar-text mr-3 text-white">Hola, {{ email if email else 'Anónimo/a' }}</span>
+                <form method="POST" action="/reset" style="display: inline;">
+                    <button type="submit" class="btn btn-outline-light btn-sm mr-2"><i class="fas fa-redo"></i>
+                        Reiniciar</button>
+                    <a href="/download" class="btn btn-success btn-sm mr-2"><i class="fas fa-download"></i> Descargar</a>
+                    <a href="/logout" class="btn btn-outline-danger btn-sm"><i class="fas fa-sign-out-alt"></i> Salir</a>
+                </form>
+            </div>
+        </nav>
+
+        <div class="row flex-grow-1 no-gutters overflow-hidden">
+            <div class="col-md-9 d-flex flex-column h-100">
+                <div id="chat-history" class="p-4 overflow-auto flex-grow-1">
+                    {% for message in message_history %}
+                    <div class="message {{ message.role }}-message">
+                        <div class="message-content">
+                            <strong>{{ 'Tú' if message.role == 'user' else 'Asistente' }}:</strong>
+                            <div class="markdown-body">{{ message.content }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="p-3 border-top bg-white">
+                    <form id="chat-form" class="d-flex">
+                        <input type="text" id="message" class="form-control py-4"
+                            placeholder="Escribe tu consulta aquí..." autocomplete="off">
+                        <button type="submit" id="send-button" class="btn btn-primary px-4 ml-2">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-3 sidebar bg-light border-left overflow-auto">
+                <div class="p-4">
+                    <h5 class="mb-3 font-weight-bold">Sobre el asistente <i class="fas fa-robot ml-1 text-primary"></i>
+                    </h5>
+                    <div class="sidebar-item mb-3">
+                        <span class="font-weight-bold d-block">{{ TITULO }}</span>
+                    </div>
+                    <div class="sidebar-item mb-4">
+                        <label class="text-muted small d-block mb-1">Descripción:</label>
+                        <p class="small">{{ DESCRIPCION }}</p>
+                    </div>
+
+                    <div class="sidebar-item">
+                        <button id="toggle-documents" class="btn btn-outline-info btn-block btn-sm mb-3">
+                            <i class="fas fa-file-alt"></i> Ver Documentos
+                        </button>
+
+                        <div id="document-list" class="small" style="display: none;">
+                            {% if documentos %}
+                            <ul class="list-unstyled">
+                                {% for documento in documentos %}
+                                <li class="mb-2">
+                                    <a href="{{ documento.ruta }}" download class="text-primary">
+                                        <i class="fas fa-download mr-1"></i> {{ documento.nombre }}
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p class="text-muted italic">No hay documentos cargados.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configurar Marked
+        marked.setOptions({
+            highlight: function (code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    return hljs.highlight(code, { language: lang }).value;
+                }
+                return hljs.highlightAuto(code).value;
+            },
+            breaks: true
+        });
+
+        function appendMessage(role, content) {
+            const history = document.getElementById('chat-history');
+            const div = document.createElement('div');
+            div.className = `message ${role}-message`;
+
+            const label = role === 'user' ? 'Tú' : 'Asistente';
+            div.innerHTML = `
+            <div class="message-content">
+                <strong>${label}:</strong> 
+                <div class="markdown-body">${role === 'assistant' ? marked.parse(content) : content}</div>
+            </div>
+        `;
+            history.appendChild(div);
+            history.scrollTop = history.scrollHeight;
+            return div;
+        }
+
+        // Inicializar markdown en mensajes existentes
+        document.querySelectorAll('.markdown-body').forEach(el => {
+            el.innerHTML = marked.parse(el.textContent);
+        });
+        hljs.highlightAll();
+
+        $(document).ready(function () {
+            const form = document.getElementById('chat-form');
+            const input = document.getElementById('message');
+            const history = document.getElementById('chat-history');
+
+            $('#toggle-documents').click(function () {
+                $('#document-list').slideToggle();
+                $(this).toggleClass('active');
+            });
+
+            form.onsubmit = async (e) => {
+                e.preventDefault();
+                const msg = input.value.trim();
+                if (!msg) return;
+
+                input.value = '';
+                appendMessage('user', msg);
+
+                // Crear burbuja del asistente vacía
+                const assistantDiv = appendMessage('assistant', '...');
+                const assistantContent = assistantDiv.querySelector('.markdown-body');
+                let fullText = '';
+
+                try {
+                    const response = await fetch('/stream', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: msg })
+                    });
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+
+                    assistantContent.innerHTML = '';
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+
+                        const chunk = decoder.decode(value);
+                        fullText += chunk;
+                        assistantContent.innerHTML = marked.parse(fullText);
+
+                        // Resaltar código en fragmentos parciales si es necesario
+                        assistantContent.querySelectorAll('pre code').forEach((block) => {
+                            hljs.highlightElement(block);
+                        });
+
+                        history.scrollTop = history.scrollHeight;
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    assistantContent.innerHTML = '<span class="text-danger">Error al conectar con la IA.</span>';
+                }
+            };
+        });
+    </script>
+
+</body>
+
+</html>
